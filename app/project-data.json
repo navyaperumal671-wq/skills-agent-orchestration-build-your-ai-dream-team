@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Community Onboarding",
+      "owner": "Mona Patel",
+      "status": "In progress",
+      "recentActivity": "Updated the welcome guide and scheduled two contributor interviews.",
+      "priority": "High"
+    },
+    {
+      "name": "Accessibility Refresh",
+      "owner": "Jordan Lee",
+      "status": "In review",
+      "recentActivity": "Keyboard navigation fixes are ready for a final team review.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Release Notes Hub",
+      "owner": "Avery Chen",
+      "status": "On track",
+      "recentActivity": "The latest release summary is published; gathering feedback now.",
+      "priority": "Low"
+    },
+    {
+      "name": "Partner Toolkit",
+      "owner": "Sam Rivera",
+      "status": "Needs attention",
+      "recentActivity": "Waiting on updated partner content before the next milestone.",
+      "priority": "High"
+    }
+  ]
+}

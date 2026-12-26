@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" focusable="false">
+            <path d="M5 21h7l4-10 7 19 5-12h7" />
+          </svg>
+        </div>
+        <div class="header-copy">
+          <p class="eyebrow">MONA'S TEAM · PROJECT OVERVIEW</p>
+          <h1>Project Pulse</h1>
+          <p class="intro">A quick read on the work moving our team forward.</p>
+        </div>
+        <div class="live-indicator">
+          <span class="live-dot" aria-hidden="true"></span>
+          Team snapshot
+        </div>
+      </header>
+
+      <section class="project-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE BIG PICTURE</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p class="section-note">Status, ownership, and what's happening next.</p>
+        </div>
+
+        <p id="project-message" class="message" role="status" aria-live="polite">
+          Loading project updates…
+        </p>
+        <div id="project-list" class="project-grid" aria-busy="true"></div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span class="footer-pulse" aria-hidden="true"></span>
+        <p>One shared view. More room to make progress.</p>
+      </footer>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const projectMessage = document.querySelector("#project-message");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function makeTextElement(tagName, className, value) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = value;
+        return element;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const cardHeader = document.createElement("div");
+        cardHeader.className = "card-header";
+        const title = makeTextElement("h3", "project-name", project.name);
+        const priority = makeTextElement("span", "priority-badge", project.priority);
+        priority.dataset.priority = project.priority.toLowerCase();
+        cardHeader.append(title, priority);
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.append(makeTextElement("span", "owner-label", "OWNER"), document.createTextNode(project.owner));
+
+        const activity = document.createElement("p");
+        activity.className = "project-activity";
+        activity.append(
+          makeTextElement("span", "activity-label", "RECENT ACTIVITY"),
+          document.createTextNode(project.recentActivity)
+        );
+
+        const cardFooter = document.createElement("div");
+        cardFooter.className = "card-footer";
+        cardFooter.append(
+          makeTextElement("span", "footer-label", "CURRENT STATUS"),
+          makeTextElement("span", "status-badge", project.status)
+        );
+
+        card.append(cardHeader, owner, activity, cardFooter);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          if (data.projects.some((project) =>
+            !project || requiredFields.some((field) =>
+              typeof project[field] !== "string" || project[field].trim() === ""
+            )
+          )) {
+            throw new Error("Each project must include all required project details.");
+          }
+
+          if (data.projects.length === 0) {
+            projectMessage.textContent = "No projects to show yet. Check back for the next team update.";
+            return;
+          }
+
+          const cards = document.createDocumentFragment();
+          data.projects.forEach((project) => cards.append(createProjectCard(project)));
+          projectList.append(cards);
+          projectMessage.hidden = true;
+        } catch (error) {
+          projectMessage.textContent = "Project updates couldn't be loaded. Please try again later.";
+          projectMessage.classList.add("message-error");
+          console.error("Unable to load Project Pulse data:", error);
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
